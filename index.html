@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Felon-Friendly Job Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <header class="bg-blue-600 text-white p-6 text-center">
+    <h1 class="text-3xl font-bold">Felon-Friendly Job Finder</h1>
+    <p class="mt-2">Helping people with a criminal record find good jobs</p>
+  </header>
+
+  <main class="p-6 max-w-4xl mx-auto">
+
+    <!-- Search and filter -->
+    <div class="bg-white p-4 rounded-xl shadow mb-6">
+      <input type="text" id="searchInput" placeholder="Search jobs or companies" class="w-full p-2 border rounded mb-4">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" id="felonOnly" checked>
+        Show felon-friendly only
+      </label>
+    </div>
+
+    <!-- Job list -->
+    <div id="jobList" class="space-y-4"></div>
+
+  </main>
+
+  <footer class="bg-gray-800 text-white text-center p-6 mt-12">
+    <p>&copy; 2025 Felon-Friendly Job Finder. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const jobs = [
+      { id: 1, title: 'Warehouse Associate', company: 'ABC Logistics', location: 'Battle Creek, MI', felonFriendly: true },
+      { id: 2, title: 'Line Cook', company: 'Local Grill', location: 'Kalamazoo, MI', felonFriendly: true },
+      { id: 3, title: 'Delivery Driver', company: 'QuickShip', location: 'Marshall, MI', felonFriendly: false },
+      { id: 4, title: 'HVAC Apprentice', company: 'Cool Air', location: 'Battle Creek, MI', felonFriendly: true },
+      { id: 5, title: 'Landscaping Helper', company: 'GreenPro', location: 'Kalamazoo, MI', felonFriendly: true }
+    ];
+
+    const jobListDiv = document.getElementById('jobList');
+    const searchInput = document.getElementById('searchInput');
+    const felonOnlyCheckbox = document.getElementById('felonOnly');
+
+    function renderJobs() {
+      const searchText = searchInput.value.toLowerCase();
+      const felonOnly = felonOnlyCheckbox.checked;
+      jobListDiv.innerHTML = '';
+
+      const filteredJobs = jobs.filter(job => {
+        const matchesSearch = job.title.toLowerCase().includes(searchText) || job.company.toLowerCase().includes(searchText);
+        const matchesFelon = !felonOnly || job.felonFriendly;
+        return matchesSearch && matchesFelon;
+      });
+
+      if(filteredJobs.length === 0) {
+        jobListDiv.innerHTML = '<p class="text-gray-500 text-center">No jobs found.</p>';
+        return;
+      }
+
+      filteredJobs.forEach(job => {
+        const div = document.createElement('div');
+        div.className = 'bg-white p-4 rounded-xl shadow';
+        div.innerHTML = `
+          <h2 class="text-xl font-semibold">${job.title}</h2>
+          <p class="text-gray-700">${job.company} • ${job.location}</p>
+          <p class="mt-2 font-semibold ${job.felonFriendly ? 'text-green-600' : 'text-red-600'}">\${job.felonFriendly ? 'Felon-Friendly' : 'May Require Background Check'}</p>
+        `;
+        jobListDiv.appendChild(div);
+      });
+    }
+
+    searchInput.addEventListener('input', renderJobs);
+    felonOnlyCheckbox.addEventListener('change', renderJobs);
+
+    renderJobs();
+  </script>
+
+</body>
+</html>
